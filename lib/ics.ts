@@ -12,6 +12,22 @@ function diaSiguiente(f: Fecha): Fecha {
 // Escapa texto según RFC 5545 (comas, punto y coma, barras y saltos de línea).
 const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 
+// Corta líneas de más de 75 octetos (RFC 5545, sección 3.1) sin partir caracteres UTF-8.
+function plegar(linea: string): string {
+  const partes: string[] = [];
+  let actual = "";
+  let limite = 75;
+  for (const ch of linea) {
+    if (new TextEncoder().encode(actual + ch).length > limite) {
+      partes.push(actual);
+      actual = ch;
+      limite = 74; // las líneas de continuación empiezan con un espacio
+    } else actual += ch;
+  }
+  partes.push(actual);
+  return partes.join("\r\n ");
+}
+
 export function eventoRenta(opts: { fecha: Fecha; tramo: string; url: string; ahora?: Date }): string {
   const { fecha, tramo, url } = opts;
   const ahora = (opts.ahora ?? new Date()).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -36,5 +52,5 @@ export function eventoRenta(opts: { fecha: Fecha; tramo: string; url: string; ah
     "END:VEVENT",
     "END:VCALENDAR",
   ];
-  return lineas.join("\r\n") + "\r\n";
+  return lineas.map(plegar).join("\r\n") + "\r\n";
 }

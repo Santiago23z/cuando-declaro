@@ -13,7 +13,8 @@ test("evento de día completo con alarma una semana antes", () => {
   assert.match(ics, /DTEND;VALUE=DATE:20270901\r\n/); // cruza de mes bien
   assert.match(ics, /TRIGGER:-P7D/);
   assert.match(ics, /DTSTAMP:20261227T120000Z/);
-  assert.match(ics, /terminado en 27 y 28\\. Calculado/);
+  assert.match(ics.replace(/\r\n /g, ""), /terminado en 27 y 28\. Calculado/);
+  for (const linea of ics.split("\r\n")) assert.ok(Buffer.byteLength(linea) <= 75, linea);
   assert.ok(ics.startsWith("BEGIN:VCALENDAR\r\n"));
   assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
 });
