@@ -1,31 +1,36 @@
 import { DiaCalendario } from "@/components/DiaCalendario";
 import { DIAS, MESES, semanasDelMes } from "@/lib/calendario";
-import { diaSemana } from "@/lib/festivos";
+import type { Plazo } from "@/lib/plazos";
 
 type Props = {
   anio: number;
   mes: number;
-  diaSellado: number | null;
+  plazo: Plazo | null; // solo en el mes de la fecha límite
 };
 
 const SEMANA = [1, 2, 3, 4, 5, 6, 0].map((i) => DIAS[i]);
 
-export function MesCalendario({ anio, mes, diaSellado }: Props) {
+export function MesCalendario({ anio, mes, plazo }: Props) {
   const semanas = semanasDelMes(anio, mes).filter((semana) => semana.some(Boolean));
   const conFestivo = semanas.flat().filter((dia) => dia?.festivo);
   const nombre = MESES[mes - 1];
 
-  // Alto reservado para que no salte al pasar de un mes de 6 semanas a uno de 5.
   return (
-    <div className="min-h-[27rem]">
-      <table className="w-full table-fixed border-collapse text-center tabular-nums">
-        <caption className="pb-2 text-left text-lg font-semibold">
-          {nombre.charAt(0).toUpperCase() + nombre.slice(1)} de {anio}
+    <div>
+      <h2 className="text-xl font-bold">
+        {nombre.charAt(0).toUpperCase() + nombre.slice(1)}
+      </h2>
+      <p className="mt-1 text-tenue tabular-nums">
+        {plazo ? `Tu fecha es el ${plazo.habil}.º día hábil del mes.` : "Se cuentan solo los días hábiles."}
+      </p>
+      <table className="mt-3 w-full table-fixed border-separate border-spacing-x-0 border-spacing-y-1 text-center tabular-nums">
+        <caption className="sr-only">
+          {nombre} de {anio}
         </caption>
         <thead>
-          <tr className="border-b-2 border-verde">
+          <tr>
             {SEMANA.map((dia) => (
-              <th key={dia} scope="col" className="pb-1 text-sm font-medium text-verde">
+              <th key={dia} scope="col" className="pb-1 text-sm font-semibold text-verde">
                 <span aria-hidden="true">{dia.slice(0, 2)}</span>
                 <span className="sr-only">{dia}</span>
               </th>
@@ -34,31 +39,34 @@ export function MesCalendario({ anio, mes, diaSellado }: Props) {
         </thead>
         <tbody>
           {semanas.map((semana, i) => (
-            <tr key={i} className="border-b border-verde/25">
+            <tr key={i}>
               {semana.map((dia, j) => (
-                <td key={j} className="h-12 p-0 align-middle">
-                  {dia && <DiaCalendario dia={dia} sellado={dia.d === diaSellado} />}
+                <td key={j} className="p-0">
+                  {dia && (
+                    <DiaCalendario
+                      dia={dia}
+                      sellado={dia.d === plazo?.fecha.d}
+                      contado={plazo !== null && dia.habil !== null && dia.habil < plazo.habil}
+                    />
+                  )}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      <ul className="mt-2 text-sm">
-        {diaSellado !== null && (
-          <li className="font-semibold text-sello">{diaSellado}: tu fecha límite</li>
-        )}
-        {conFestivo.map(
-          (dia) =>
-            dia && (
-              <li key={dia.d} className="text-festivo">
-                {dia.d} ({DIAS[diaSemana({ y: anio, m: mes, d: dia.d })]}): {dia.festivo}
-              </li>
-            ),
-        )}
-        {conFestivo.length === 0 && <li className="text-tenue">Sin festivos este mes.</li>}
-        <li className="text-tenue">El número pequeño cuenta los días hábiles.</li>
-      </ul>
+      {conFestivo.length > 0 && (
+        <ul className="mt-2 text-sm text-festivo">
+          {conFestivo.map(
+            (dia) =>
+              dia && (
+                <li key={dia.d}>
+                  {dia.d}, festivo: {dia.festivo}
+                </li>
+              ),
+          )}
+        </ul>
+      )}
     </div>
   );
 }

@@ -1,4 +1,3 @@
-import { MESES } from "@/lib/calendario";
 import type { Plazo } from "@/lib/plazos";
 
 type Props = {
@@ -8,25 +7,23 @@ type Props = {
 
 export function AccionCalendario({ plazo, digitos }: Props) {
   return (
-    <div className="min-h-36">
+    <div className="mt-7 min-h-28 lg:mt-9">
       {plazo ? (
         <>
-          <p className="min-h-12 tabular-nums">
-            Terminados en {plazo.tramo}: {plazo.habil}.º día hábil de {MESES[plazo.mes - 1]}
-          </p>
           <a
             href={`/calendario/${digitos}`}
-            className="mt-3 flex min-h-12 items-center justify-center rounded-md bg-sello px-4 text-lg font-semibold text-white"
+            className="flex min-h-14 items-center justify-center rounded-lg bg-sello px-4 text-lg font-semibold text-white transition-colors hover:bg-sello-oscuro active:bg-sello-oscuro"
           >
             Agregar a mi calendario
           </a>
-          <p className="mt-2 text-center text-sm text-tenue">Te avisa 7 días antes.</p>
+          <p className="mt-3 text-center text-balance text-tenue tabular-nums">
+            Te avisa 7 días antes. Es la fecha de los terminados en {plazo.tramo}.
+          </p>
         </>
       ) : (
-        <div className="space-y-3 text-tenue">
-          <p>Cada par de dígitos tiene su propio día hábil, entre agosto y octubre de 2027.</p>
-          <p>Con tu fecha lista podrás guardarla en tu calendario, con un aviso 7 días antes.</p>
-        </div>
+        <p className="text-center text-lg text-balance text-tenue">
+          Las fechas van del 10 de agosto al 26 de octubre. Con la tuya lista, la guardas en tu calendario.
+        </p>
       )}
     </div>
   );

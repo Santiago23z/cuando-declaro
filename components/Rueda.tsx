@@ -7,7 +7,7 @@ type Props = {
 // Una rueda del fechador. Si hay valores previos, gira hasta el valor final al montarse.
 export function Rueda({ valor, previos, className }: Props) {
   return (
-    <div className={`h-14 overflow-hidden leading-[3.5rem] ${className}`}>
+    <div className={`overflow-hidden ${className}`}>
       <div className={`relative ${previos.length ? "motion-safe:animate-rueda" : ""}`}>
         <div className="absolute inset-x-0 bottom-full">
           {previos.map((previo) => (
